@@ -1,0 +1,28 @@
+name: Uppdatera Arbetsdomstolens RSS
+on:
+  schedule:
+    - cron: '17 */2 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Hamta projektet
+        uses: actions/checkout@v4
+      - name: Installera Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Korrigera RSS-datum
+        run: python fix_rss.py
+      - name: Publicera andringar i feed.xml
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/feed.xml
+          if ! git diff --cached --quiet; then
+            git commit -m "Update normalized Arbetsdomstolen RSS"
+            git push
+          fi
